@@ -2,7 +2,9 @@ name: Release
 
 on:
   push:
-    tags: ["*--v*"]
+    tags:
+      - "v*" # The Rex plugin. Amber reads these tags.
+      - "*--v*" # One Claude Code plugin.
 
 permissions:
   contents: read
@@ -22,11 +24,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Publish the tool's folder
+      - name: Publish the release
         run: |
-          name="${TAG%--v*}"
-          for parent in rex plugins; do
-            if [ -d "$parent/$name" ]; then found="$parent"; fi
-          done
-          (cd "${found:?no tool named $name}" && zip -r "$RUNNER_TEMP/$TAG.zip" "$name")
-          gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --verify-tag --generate-notes --title "$name ${TAG##*--v}"
+          case "$TAG" in
+            *--v*)
+              name="${TAG%--v*}"
+              (cd plugins && zip -r "$RUNNER_TEMP/$TAG.zip" "$name")
+              gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --verify-tag --generate-notes --latest=false --title "$name ${TAG##*--v}"
+              ;;
+            *)
+              gh release create "$TAG" --verify-tag --generate-notes --title "C-Rex for Rex $TAG"
+              ;;
+          esac

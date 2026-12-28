@@ -1,4 +1,4 @@
-// Bakes the C-Rex art into sprites.lua. Needs ImageMagick. Run: bun rex/pet/sprites.ts
+// Bakes the C-Rex art into lua/crex/sprites.lua. Needs ImageMagick. Run: bun rex/sprites.ts
 import { $ } from "bun";
 
 const SIZE = 32;
@@ -28,7 +28,7 @@ function nearest(art: string, r: number, g: number, b: number): string {
 }
 
 async function bake(art: string, tilt: number): Promise<string[]> {
-  const file = `${import.meta.dir}/../../assets/${art}.png`;
+  const file = `${import.meta.dir}/../assets/${art}.png`;
   // The flood fill clears the avatar's navy background and leaves his navy eye alone.
   const pixels = await $`magick ${file} -alpha set -fuzz 8% -fill none -draw ${"alpha 0,0 floodfill"} -trim +repage -resize 545x545 -background none -gravity center -extent 600x600 -rotate ${tilt} -extent 600x600 -filter Box -resize ${SIZE}x${SIZE} -depth 8 RGBA:-`.arrayBuffer();
   const rgba = new Uint8Array(pixels);
@@ -47,4 +47,4 @@ for (const { name, art, tilt } of POSES) {
   lines.push(`  ${name} = {`, ...(await bake(art, tilt)).map((row) => `    "${row}",`), "  },");
 }
 lines.push("}", "");
-await Bun.write(`${import.meta.dir}/sprites.lua`, lines.join("\n"));
+await Bun.write(`${import.meta.dir}/lua/crex/sprites.lua`, lines.join("\n"));

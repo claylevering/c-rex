@@ -27,4 +27,5 @@ Hand this to an image model, with `avatar.png` as the reference image, so new pi
 | `egg.png` | New tools |
 | `oops.png` | Security and errors |
 | `sleepy.png` | Waiting, not ready yet |
-| `pet.png` | The five moods of [`rex/pet`](../rex/pet), drawn from its real output |
+| `pet.png` | The five moods of the [pet](../docs/pet.md), drawn from its real output |
+| `den.png` | The [den](../docs/den.md) with made-up sessions, drawn from its real output |

@@ -13,6 +13,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The den needs custom blocks, which are only on these channels and still change between them.
+        rex: [preview, snapshot]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -20,5 +25,5 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - name: Install Rex
-        run: curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --tarball
+        run: curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --tarball --channel ${{ matrix.rex }}
       - run: bun run check

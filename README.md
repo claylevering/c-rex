@@ -2,37 +2,54 @@
 
 # C-Rex
 
-Plugins, scripts and small useful creatures for the [Rex](https://www.superlogical.com/rex) terminal and the coding agents that live in it. The C is for Claxx.
+Plugins and small useful creatures for the [Rex](https://www.superlogical.com/rex) terminal and the coding agents that live in it. The C is for Claxx.
 
 ## What's in the nest
 
-| Tool | For | What it does |
-| --- | --- | --- |
-| [pet](rex/pet) | Rex | A tiny C-Rex in a pane that naps, works and hollers along with your agents. |
-| [rex-lua](plugins/rex-lua) | Claude Code | Teaches Claude to write and test Rex actions, key bindings and scripts. |
+**For Rex**, in one plugin:
 
-![The pet's five moods](assets/pet.png)
+- **[The den](docs/den.md)** puts all your sessions in named, colored groups, with live status and a jump to any of them.
+- **[The pet](docs/pet.md)** naps, dances and hollers along with your agents, and eats their tokens.
+
+**For Claude Code in Rex:**
+
+- **[rex-images](plugins/rex-images)** shows pasted images as pictures, not `[Image #1]`.
+- **[rex-lua](plugins/rex-lua)** teaches Claude to write and test Rex actions, key bindings and scripts.
+
+<img src="assets/den.png" alt="The den, with two groups of sessions" width="300"> <img src="assets/pet.png" alt="The pet's five moods" width="520">
 
 ## Install
 
-**Claude Code plugins.** Add this repository as a marketplace once, then install what you want:
+### The Rex plugin
+
+With [Amber](https://github.com/rawnly/amber), add this to the plugins in your Rex config, then run `amber install claylevering/c-rex`:
+
+```lua
+{ "claylevering/c-rex", main = "crex", version = "^0.1.0" },
+```
+
+Without Amber, clone this repository and add this to your Rex config, with the path to your clone. Then run `rex config reload`:
+
+```lua
+package.path = "/path/to/c-rex/rex/lua/?.lua;/path/to/c-rex/rex/lua/?/init.lua;" .. package.path
+require("crex").setup()
+```
+
+Then open the command palette and type **C-Rex**. The den needs Rex Server 1.1, which is in preview. The pet works on any version.
+
+### The Claude Code plugins
 
 ```sh
 claude plugin marketplace add claylevering/c-rex
+claude plugin install rex-images@c-rex
 claude plugin install rex-lua@c-rex
-```
-
-**Rex tools.** Clone the repository and follow the README in the tool's folder:
-
-```sh
-git clone https://github.com/claylevering/c-rex.git
 ```
 
 ## Hatch something new
 
 <img src="assets/egg.png" alt="C-Rex hatching from a speckled egg" width="160" align="right">
 
-[CONTRIBUTING.md](CONTRIBUTING.md) covers the layout, the checks and how releases work. Before you build, search Rex's [built-in actions](https://www.superlogical.com/rex/docs/reference/mac-actions.md), because it already does a lot.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the layout, the checks and how releases work. Before you build, search Rex's [built-in actions](https://www.superlogical.com/rex/docs/reference/mac-actions.md) and [changelog](https://www.superlogical.com/rex/changelog), because it already does a lot. For reading Markdown in Rex, use [mddog](https://github.com/qu8n/mddog).
 
 ## Fine print
 

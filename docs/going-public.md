@@ -26,4 +26,5 @@ gh repo edit claylevering/c-rex --visibility public --accept-visibility-change-c
 - [ ] Require approval before Actions runs workflows from outside contributors.
 - [ ] Upload `assets/banner.png` as the social preview in the repository settings. GitHub has no API for it.
 - [ ] Follow the install steps in the README from an account that has never seen the repository.
+- [ ] Install the Rex plugin through Amber from the public repository.
 - [ ] Tell the Rex Discord.

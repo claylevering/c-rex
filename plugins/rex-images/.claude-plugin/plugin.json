@@ -1,0 +1,23 @@
+{
+  "name": "rex-images",
+  "version": "0.1.0",
+  "description": "Shows pasted images as pictures in Claude Code when you run it in Rex, with a switch to turn them off.",
+  "author": {
+    "name": "Clay Levering"
+  },
+  "homepage": "https://github.com/claylevering/c-rex/tree/main/plugins/rex-images",
+  "license": "MIT",
+  "keywords": [
+    "rex",
+    "terminal",
+    "images"
+  ],
+  "userConfig": {
+    "images": {
+      "type": "boolean",
+      "title": "Show pasted images in the chat",
+      "description": "Applies wherever you use Claude Code on this computer. Restart Claude Code after changing it.",
+      "default": true
+    }
+  }
+}

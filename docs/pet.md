@@ -1,22 +1,24 @@
-# pet
+# The pet
 
 A tiny C-Rex that lives in a Rex pane and watches every session on that Rex server for you.
 
-![C-Rex asleep, working, done, upset and waiting](../../assets/pet.png)
+![C-Rex asleep, working, done, upset and waiting](../assets/pet.png)
 
 He sleeps while things are quiet and dances while programs work. When something finishes, fails or needs an answer, he tells you which session to look at. If several things are going on, the most urgent one wins.
 
 ## Run it
 
-You need Rex and a clone of this repository. From the repository root, in a Rex pane:
+Open the command palette and choose **C-Rex: Let the Dinosaur Out**.
+
+Without the plugin, run him from a clone of this repository:
 
 ```sh
-rex split --split=below --ratio 25 --focus=false --label C-Rex -- rex do "$PWD/rex/pet/pet.lua" --all
+rex split --split=below --ratio 40 --focus=false --label C-Rex -- rex do "$PWD/rex/lua/crex/pet.lua" --all
 ```
 
 He needs about 19 rows and 34 columns. Close the pane to send him home.
 
-His poses come from the art in [`assets/`](../../assets). After changing the art, run `bun rex/pet/sprites.ts` to redraw them.
+His poses come from the art in [`assets/`](../assets). After changing the art, run `bun rex/sprites.ts` to redraw them.
 
 ## What he eats
 

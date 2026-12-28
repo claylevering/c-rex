@@ -1,4 +1,6 @@
 {
+  // `claude plugin validate` type-checks the plugins, against Claude Code's own types.
+  "exclude": ["plugins", "node_modules", ".claude"],
   "compilerOptions": {
     // Environment setup & latest features
     "lib": ["ESNext"],
