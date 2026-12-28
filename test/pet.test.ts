@@ -16,6 +16,7 @@ function rex(...args: string[]): Bun.Subprocess<"ignore", "pipe", "pipe"> {
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), "crex-"));
+  env.HOME = dir; // The pet looks for agent logs here.
   await Bun.write(join(dir, "init.lua"), "");
   server = Bun.spawn(
     ["rex", "server", "run", "--listen", `unix://${dir}/rex.sock`, "--config", join(dir, "init.lua"),
@@ -50,4 +51,30 @@ test("the pet sleeps until a program needs you", async () => {
   expect(asleep).toBeGreaterThan(-1);
   expect(awake).toBeGreaterThan(asleep);
   expect(screen).toContain("needy: Deploy?");
+  expect(screen).not.toContain("tokens");
+}, 15_000);
+
+test("the pet eats each of today's tokens once", async () => {
+  const claude = (id: string, time: Date, output_tokens: number) => JSON.stringify({
+    type: "assistant", timestamp: time.toISOString(),
+    message: { id, usage: { input_tokens: 100_000, cache_creation_input_tokens: 500_000, cache_read_input_tokens: 9e9, output_tokens } },
+  }) + "\n";
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const reply = claude("msg_new", now, 1_000_000);
+  await Bun.write(
+    join(dir, ".claude/projects/fake/session.jsonl"),
+    claude("msg_old", yesterday, 5_000_000).repeat(10_000) + reply + '{"usage":{"output_tokens":oops\n' + reply,
+  );
+
+  const usage = { input_tokens: 900_000, cached_input_tokens: 600_000, output_tokens: 100_000, total_tokens: 1_000_000 };
+  const report = JSON.stringify({
+    type: "event_msg", timestamp: now.toISOString(),
+    payload: { type: "token_count", info: { total_token_usage: usage, last_token_usage: usage } },
+  }) + "\n";
+  await Bun.write(join(dir, ".codex/sessions/fake.jsonl"), report + report);
+
+  const screen = await rex("do", join(import.meta.dir, "../rex/pet/pet.lua"), "--all", "--for", "4s").stdout.text();
+  expect(screen).toContain("ate 2 lawyers, 2.0M tokens");
+  expect(screen).toContain("BUUURP!");
 }, 15_000);
