@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "c-rex",
+  "description": "C-Rex: unofficial Claude Code plugins for people who live in the Rex terminal.",
+  "owner": {
+    "name": "Clay Levering"
+  },
+  "plugins": [
+    {
+      "name": "rex-lua",
+      "source": "./plugins/rex-lua",
+      "description": "Teaches Claude to write, test and debug Lua for Rex: init.lua actions, key bindings, scripts and event handlers.",
+      "category": "development"
+    }
+  ]
+}

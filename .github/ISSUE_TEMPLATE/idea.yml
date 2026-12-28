@@ -1,0 +1,20 @@
+name: Hatch an idea
+description: Suggest a tool or plugin
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you keep doing by hand?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would C-Rex do about it?
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Already in Rex?
+      options:
+        - label: I searched Rex's built-in actions and it doesn't do this yet.

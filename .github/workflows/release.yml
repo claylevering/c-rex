@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["*--v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish the tool's folder
+        run: |
+          name="${TAG%--v*}"
+          for parent in rex plugins; do
+            if [ -d "$parent/$name" ]; then found="$parent"; fi
+          done
+          (cd "${found:?no tool named $name}" && zip -r "$RUNNER_TEMP/$TAG.zip" "$name")
+          gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --verify-tag --generate-notes --title "$name ${TAG##*--v}"

@@ -1,0 +1,15 @@
+{
+  "name": "rex-lua",
+  "version": "0.1.0",
+  "description": "Teaches Claude to write, test and debug Lua for Rex: init.lua actions, key bindings, scripts and event handlers.",
+  "author": {
+    "name": "Clay Levering"
+  },
+  "homepage": "https://github.com/claylevering/c-rex/tree/main/plugins/rex-lua",
+  "license": "MIT",
+  "keywords": [
+    "rex",
+    "terminal",
+    "lua"
+  ]
+}

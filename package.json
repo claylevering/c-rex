@@ -1,12 +1,14 @@
 {
   "name": "c-rex",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc && bun test && for p in . plugins/*; do bunx @anthropic-ai/claude-code@latest plugin validate $p --strict || exit 1; done"
   },
-  "peerDependencies": {
-    "typescript": "^7"
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "typescript": "^7.0.2"
   }
 }
