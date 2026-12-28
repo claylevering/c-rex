@@ -35,14 +35,17 @@ afterAll(async () => {
   await rm(dir, { recursive: true });
 });
 
+function report(state: string, msg: string): string {
+  const encoded = Buffer.from(msg).toString("base64");
+  return `printf '\\033]7501;state=${state}:msg=${encoded}\\033\\\\'; exec sleep 60`;
+}
+
 test("the pet sleeps until a program needs you", async () => {
   await rex("new", "quiet", "--shell=none", "--", "sleep", "60").exited;
   const pet = rex("do", join(import.meta.dir, "../rex/pet/pet.lua"), "--all", "--for", "5s");
   await Bun.sleep(2000);
 
-  const msg = Buffer.from("Deploy?").toString("base64");
-  const report = `printf '\\033]7501;state=blocked:kind=permission:msg=${msg}\\033\\\\'; exec sleep 60`;
-  await rex("new", "needy", "--shell=none", "--", "sh", "-c", report).exited;
+  await rex("new", "needy", "--shell=none", "--", "sh", "-c", report("blocked", "Deploy?")).exited;
 
   const screen = await pet.stdout.text();
   const asleep = screen.indexOf("all quiet");
@@ -50,4 +53,15 @@ test("the pet sleeps until a program needs you", async () => {
   expect(asleep).toBeGreaterThan(-1);
   expect(awake).toBeGreaterThan(asleep);
   expect(screen).toContain("needy: Deploy?");
+}, 15_000);
+
+test("the pet dances while anything works, even with finished work waiting", async () => {
+  await rex("kill", "needy").exited;
+  await rex("new", "finished", "--shell=none", "--", "sh", "-c", report("done", "Shipped")).exited;
+  await rex("new", "busy", "--shell=none", "--", "sh", "-c", report("working", "Building")).exited;
+
+  const pet = rex("do", join(import.meta.dir, "../rex/pet/pet.lua"), "--all", "--for", "3s");
+  const frames = (await pet.stdout.text()).split("\x1b[H").slice(1);
+  expect(frames.at(-1)).toContain("1 done, go look! · 1 working");
+  expect(frames.at(-1)).not.toBe(frames.at(-2));
 }, 15_000);

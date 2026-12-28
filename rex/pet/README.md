@@ -4,7 +4,7 @@ A tiny C-Rex that lives in a Rex pane and watches every session on that Rex serv
 
 ![C-Rex asleep, working, done, upset and waiting](../../assets/pet.png)
 
-It sleeps while things are quiet and marches while programs work. When something finishes, fails or needs an answer, it tells you which session to look at. If several things are going on, the most urgent one wins.
+He sleeps while things are quiet and dances while programs work. When something finishes, fails or needs an answer, he tells you which session to look at. If several things are going on, the most urgent one wins.
 
 ## Run it
 
@@ -14,7 +14,9 @@ You need Rex and a clone of this repository. From the repository root, in a Rex 
 rex split --split=below --ratio 25 --focus=false --label C-Rex -- rex do "$PWD/rex/pet/pet.lua" --all
 ```
 
-It needs about 10 rows and 24 columns. Close the pane to send it home.
+He needs about 18 rows and 34 columns. Close the pane to send him home.
+
+His poses come from the art in [`assets/`](../../assets). After changing the art, run `bun rex/pet/sprites.ts` to redraw them.
 
 ## What it can see
 
