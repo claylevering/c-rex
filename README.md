@@ -30,7 +30,7 @@ The [setup guide](docs/install.md) covers Amber, manual installation and Claude 
 With [Amber](https://github.com/rawnly/amber), add this to the plugins in your Rex config, then run `amber install claylevering/c-rex`:
 
 ```lua
-{ "claylevering/c-rex", main = "crex", version = "^0.2.0" },
+{ "claylevering/c-rex", main = "crex", version = "^0.3.0" },
 ```
 
 Without Amber, clone this repository and add this to your Rex config, with the path to your clone. Then run `rex config reload`:

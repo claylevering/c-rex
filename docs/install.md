@@ -7,7 +7,7 @@ The Den, the Control Room and the Pet come together in one [Rex](https://www.sup
 [Amber](https://github.com/rawnly/amber) manages Lua plugins for Rex. Add this entry to the plugin list in your Rex configuration.
 
 ```lua
-{ "claylevering/c-rex", main = "crex", version = "^0.2.0" },
+{ "claylevering/c-rex", main = "crex", version = "^0.3.0" },
 ```
 
 Install the plugin from your terminal.

@@ -62,7 +62,7 @@ The Rex plugin and each Claude Code plugin have their own versions. Maintainers 
 
 ```sh
 # The Rex plugin. Amber users get it with `amber update`.
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 
 # A Claude Code plugin: bump version in plugin.json, commit, then
 claude plugin tag plugins/rex-lua --push
