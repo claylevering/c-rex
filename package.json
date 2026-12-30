@@ -4,8 +4,10 @@
   "type": "module",
   "packageManager": "bun@1.4.2",
   "scripts": {
-    "test": "bun test",
-    "check": "tsc && bun test && for p in . plugins/*; do bunx @anthropic-ai/claude-code@latest plugin validate $p --strict || exit 1; done"
+    "test": "bun test ./test",
+    "site": "bun --watch site/build.ts --serve",
+    "build": "bun site/build.ts",
+    "check": "tsc && bun test ./test && for p in . plugins/*; do claude plugin validate \"$p\" --strict || exit 1; done && claude plugin test plugins/rex-images"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",

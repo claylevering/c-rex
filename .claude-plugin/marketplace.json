@@ -7,6 +7,12 @@
   },
   "plugins": [
     {
+      "name": "rex-images",
+      "source": "./plugins/rex-images",
+      "description": "Shows pasted images as pictures in Claude Code when you run it in Rex, with a switch to turn them off.",
+      "category": "productivity"
+    },
+    {
       "name": "rex-lua",
       "source": "./plugins/rex-lua",
       "description": "Teaches Claude to write, test and debug Lua for Rex: init.lua actions, key bindings, scripts and event handlers.",

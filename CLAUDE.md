@@ -10,8 +10,8 @@ Unofficial plugins and tools for the Rex terminal, and the Claude Code marketpla
 
 - Read `CONTRIBUTING.md` for the layout, how to add a tool, and how to release one.
 - Run `bun run check` before you finish. It is what CI runs.
-- Before building a Rex tool, search the built-in actions at https://www.superlogical.com/rex/docs/reference/mac-actions.md. Don't rebuild what Rex has.
-- Test Rex code on a throwaway server, as `test/pet.test.ts` does. Never test against the user's live sessions.
+- Before building a Rex tool, search the built-in actions at https://www.superlogical.com/rex/docs/reference/mac-actions.md and the changelog at https://www.superlogical.com/rex/changelog, which covers features the docs don't. Don't rebuild what Rex has.
+- Test Rex code on a throwaway server, with `startRex` from `test/server.ts`. Never test against the user's live sessions.
 - Follow `assets/BRIEF.md` for any new picture of C-Rex. Never copy or trace the Rex logo.
 
 # Bun

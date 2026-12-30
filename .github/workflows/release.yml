@@ -2,13 +2,16 @@ name: Release
 
 on:
   push:
-    tags: ["*--v*"]
+    tags:
+      - "v*" # The Rex plugin. Amber reads these tags.
+      - "*--v*" # One Claude Code plugin.
 
 permissions:
   contents: read
 
 jobs:
   check:
+    if: github.event.repository.id == 1515682026 && github.repository == 'claylevering/c-rex' && github.event.created && !github.event.deleted
     uses: ./.github/workflows/ci.yml
 
   release:
@@ -19,14 +22,37 @@ jobs:
       contents: write
     env:
       TAG: ${{ github.ref_name }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Publish the tool's folder
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the tag and package tracked files from main
         run: |
-          name="${TAG%--v*}"
-          for parent in rex plugins; do
-            if [ -d "$parent/$name" ]; then found="$parent"; fi
-          done
-          (cd "${found:?no tool named $name}" && zip -r "$RUNNER_TEMP/$TAG.zip" "$name")
-          gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --verify-tag --generate-notes --title "$name ${TAG##*--v}"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || {
+            echo "Only commits on main can be released."
+            exit 1
+          }
+          [[ "$TAG" =~ ^([a-z0-9][a-z0-9-]*--)?v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Expected vX.Y.Z or plugin--vX.Y.Z."
+            exit 1
+          }
+          if [[ "$TAG" == *--v* ]]; then
+            name="${TAG%--v*}"
+            jq -e --arg name "$name" --arg version "${TAG##*--v}" \
+              '.name == $name and .version == $version' "plugins/$name/.claude-plugin/plugin.json"
+            git archive --format=zip --prefix="$name/" -o "$RUNNER_TEMP/$TAG.zip" "HEAD:plugins/$name"
+          fi
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TAG" in
+            *--v*)
+              name="${TAG%--v*}"
+              gh release create "$TAG" "$RUNNER_TEMP/$TAG.zip" --verify-tag --generate-notes --latest=false --title "$name ${TAG##*--v}"
+              ;;
+            *)
+              gh release create "$TAG" --verify-tag --generate-notes --title "C-Rex for Rex $TAG"
+              ;;
+          esac
