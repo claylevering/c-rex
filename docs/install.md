@@ -1,13 +1,13 @@
 # Install C-Rex
 
-The Den and the Pet come together in one [Rex](https://www.superlogical.com/rex) plugin. If you use Claude Code inside Rex, you can also install either Claude Code plugin on its own.
+The Den, the Control Room and the Pet come together in one [Rex](https://www.superlogical.com/rex) plugin. If you use Claude Code inside Rex, you can also install either Claude Code plugin on its own.
 
 ## Install with Amber
 
 [Amber](https://github.com/rawnly/amber) manages Lua plugins for Rex. Add this entry to the plugin list in your Rex configuration.
 
 ```lua
-{ "claylevering/c-rex", main = "crex", version = "^0.2.0" },
+{ "claylevering/c-rex", main = "crex", version = "^0.3.0" },
 ```
 
 Install the plugin from your terminal.
@@ -19,6 +19,7 @@ amber install claylevering/c-rex
 Open the Rex command palette and type **C-Rex**.
 
 - **C-Rex: Open the Den** groups your sessions. It needs Rex Server 1.1, currently in preview.
+- **C-Rex: Open the Control Room** shows the work a team of agents is doing for you. It needs Rex Server 1.1 too.
 - **C-Rex: Let the Dinosaur Out** opens the Pet. He works on older versions too.
 
 Use `amber update` to pick up new releases.

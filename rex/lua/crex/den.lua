@@ -1,4 +1,6 @@
 -- C-Rex Den: every session in named, colored groups, with live status. Rex runs this file in its own process.
+local app = require("crex.app")
+
 local TERMINAL = "com.superlogical.terminal"
 local FILE = rex.settings.folder .. "/den.json"
 local COLORS = { "#2fd6b5", "#5b9dff", "#f2c14e", "#ff6b5e", "#a78bfa", "#7bd88f", "#ff9f5a", "#f472b6" }
@@ -300,16 +302,15 @@ local function step(self, by)
   self.state.selected = row and row.key
 end
 
-local function activate(self, row)
+local function activate(self, row, ctx)
   if not row then return end
   if not row.session then
     row.group.shut = not row.group.shut
     save()
     return
   end
-  -- Rex only allows this when a person pressed the key or clicked in the app.
-  local ok = pcall(rex.client.queue, "session.select", { session_id = row.session.id, window_id = row.session.window_id })
-  if not ok then dens[self].note = "Open the den in the Rex app to jump." end
+  local err = app.show(ctx, row.session.id, row.session.window_id)
+  if err then dens[self].note = "Couldn't go there: " .. err end
 end
 
 -- Asks for one line of text about the selected group and hands it to change.
@@ -326,14 +327,11 @@ end
 local keys = {
   j = function(self) step(self, 1) end,
   k = function(self) step(self, -1) end,
-  enter = function(self) activate(self, (selected(self))) end,
+  enter = function(self, ctx) activate(self, (selected(self)), ctx) end,
   g = function(self)
     local row = selected(self)
     if not (row and row.session) then return end
-    local name = self:input{
-      title = "Group for " .. row.session.label, placeholder = "A new or existing group. Empty for none.",
-      value = row.group and row.group.name,
-    }
+    local name = self:input{ title = "Group (empty for none)", value = row.group and row.group.name }
     if name then move(row.session.id, name) end
   end,
   a = function(self)
@@ -375,11 +373,11 @@ local keys = {
 }
 keys.down, keys.up = keys.j, keys.k
 
-local function press(self, key)
+local function press(self, key, ctx)
   local view = dens[self]
   view.note = nil
   if not view.answer then
-    if keys[key] then keys[key](self) end
+    if keys[key] then keys[key](self, ctx) end
   elseif key == "esc" then
     view.answer = nil
   elseif REPLIES[key] and view.answer.text then
@@ -468,7 +466,7 @@ local Den = rex.block_type{
   title = "C-Rex Den",
   description = "Every session in named, colored groups, with live status.",
   key = function(self, event)
-    press(self, event.key)
+    if event.key ~= "enter" then press(self, event.key) end
   end,
   create = function(self) dens[self] = {} end,
   on = {
@@ -476,11 +474,16 @@ local Den = rex.block_type{
       local row = event.kind == "press" and event.button == "left" and (self.cache.hits or {})[event.y]
       if not row then return end
       self.state.selected = row.key
-      activate(self, row)
+      if not row.session then activate(self, row) end -- Rex doesn't say which app was clicked, so a click can't go there.
     end,
   },
-  -- For scripts and agents, such as one that sorts your sessions for you.
   methods = {
+    open = {
+      title = "Open", description = "Go to the selected session, or open or close the selected group.",
+      keys = "enter",
+      run = function(self, _, ctx) press(self, "enter", ctx) end,
+    },
+    -- The rest are for scripts and agents, such as one that sorts your sessions for you.
     tree = {
       description = "List the groups and sessions, with each session's state, repository and number of changed files.",
       run = function()
@@ -544,6 +547,8 @@ local Den = rex.block_type{
 -- Rex Server 1.1.0-preview.4 and older ignore key and have a function for each key.
 if not Den.key then
   for _, set in ipairs{ keys, REPLIES, { esc = true } } do
-    for name in pairs(set) do Den.keys[name] = function(self) press(self, name) end end
+    for name in pairs(set) do
+      if name ~= "enter" then Den.keys[name] = function(self) press(self, name) end end
+    end
   end
 end
