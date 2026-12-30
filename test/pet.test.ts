@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { report, startRex, type TestRex } from "./server";
 
 const PET = join(import.meta.dir, "../rex/lua/crex/pet.lua");
@@ -12,18 +12,28 @@ afterAll(() => server.stop());
 
 test("the pet sleeps until a program needs you", async () => {
   await server.rex("new", "quiet", "--shell=none", "--", "sleep", "60").exited;
-  const pet = server.rex("do", PET, "--all", "--for", "5s");
+  // Rex can drop an event, so a pet that never hears one has to wake up too.
+  const deaf = join(server.dir, "deaf.lua");
+  await Bun.write(deaf, `
+    package.path = "${dirname(PET)}/?.lua;" .. package.path
+    local on = rex.on
+    rex.on = function(event) on(event, function() end) end
+    dofile("${PET}")
+  `);
+  const pets = [PET, deaf].map((script) => server.rex("do", script, "--all", "--for", "5s"));
   await Bun.sleep(2000);
 
   await server.rex("new", "needy", "--shell=none", "--", "sh", "-c", report("blocked", "Deploy?")).exited;
 
-  const screen = await pet.stdout.text();
-  const asleep = screen.indexOf("all quiet");
-  const awake = screen.indexOf("1 waiting on you");
-  expect(asleep).toBeGreaterThan(-1);
-  expect(awake).toBeGreaterThan(asleep);
-  expect(screen).toContain("needy: Deploy?");
-  expect(screen).not.toContain("tokens");
+  for (const pet of pets) {
+    const screen = await pet.stdout.text();
+    const asleep = screen.indexOf("all quiet");
+    const awake = screen.indexOf("1 waiting on you");
+    expect(asleep).toBeGreaterThan(-1);
+    expect(awake).toBeGreaterThan(asleep);
+    expect(screen).toContain("needy: Deploy?");
+    expect(screen).not.toContain("tokens");
+  }
 }, 15_000);
 
 test("the pet eats each of today's tokens once", async () => {

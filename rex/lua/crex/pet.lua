@@ -210,7 +210,8 @@ for _, event in ipairs{ "terminal.program_status_changed", "terminal.child_exite
   rex.on(event, function() stale = true end)
 end
 rex.every(0.5, function()
-  if stale then
+  -- Rex sometimes drops the event from a new session, so he also looks every 2 seconds.
+  if stale or frame % 4 == 0 then
     mood, count, note, working = sniff()
     stale = false
   end
