@@ -6,7 +6,7 @@ alwaysApply: false
 
 # C-Rex
 
-Unofficial plugins and tools for the Rex terminal, and the Claude Code marketplace that ships them. Private today, meant to be open sourced, so nothing personal, work-related or secret goes in a commit.
+Unofficial plugins and tools for the Rex terminal, and the Claude Code marketplace that ships them. The repository is public, so nothing personal, work-related or secret goes in a commit.
 
 - Read `CONTRIBUTING.md` for the layout, how to add a tool, and how to release one.
 - Run `bun run check` before you finish. It is what CI runs.
