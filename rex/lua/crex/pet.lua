@@ -58,7 +58,6 @@ local function sniff()
 end
 
 local eaten = 0 -- today's tokens, as of the last finished meal
-local full = 0 -- the os.clock() time to stop reading in this tick
 
 -- Returns an id and the new tokens of one log line. Raises an error on a line it can't read.
 local function taste(line, file, midnight)
@@ -95,11 +94,11 @@ local function find_today(log, size, midnight)
   return 0
 end
 
--- Reads what is new in one log. Returns where it stopped and the tokens it found.
-local function nibble(file, offset, midnight, seen)
+-- Reads what is new in one log until the time is up. Returns where it stopped, the tokens it found, and whether it finished.
+local function nibble(file, offset, midnight, seen, full)
   local log = io.open(file, "rb")
-  if not log then return offset, 0 end
-  local size, found = log:seek("end"), 0
+  if not log then return offset, 0, true end
+  local size, found, done = log:seek("end"), 0, true
   offset = offset or find_today(log, size, midnight)
   log:seek("set", offset)
   for line in log:lines() do
@@ -114,36 +113,47 @@ local function nibble(file, offset, midnight, seen)
         seen[id] = tokens
       end
     end
-    if os.clock() > full then coroutine.yield() end
+    if os.clock() > full then
+      done = false
+      break
+    end
   end
   log:close()
-  return offset, found
+  return offset, found, done
 end
 
--- Counts today's tokens every 30 seconds. It runs as a coroutine that pauses when a tick's time is up.
+local offsets, seen, total = {}, {}, 0
+local today, midnight
+local plate, hungry = {}, 0 -- the logs left to read, and when to look for more
+
+-- Spends a moment counting today's tokens, and looks for new ones every 30 seconds.
+-- Its place is kept in the variables above, because Rex Server 1.0 ends a coroutine between ticks.
 local function graze()
-  local home = os.getenv("HOME")
-  local offsets, today, total, seen = {}, nil, nil, nil
-  while true do
+  if #plate == 0 then
+    if os.time() < hungry then return end
+    hungry = os.time() + 30
     local now = os.date("*t")
     local start = os.time{ year = now.year, month = now.month, day = now.day, hour = 0 }
     if start ~= today then today, total, seen = start, 0, {} end
-    local midnight = os.date("!%Y-%m-%dT%H:%M:%S", today) -- Logs use UTC.
+    midnight = os.date("!%Y-%m-%dT%H:%M:%S", today) -- Logs use UTC.
 
+    local home = os.getenv("HOME")
     local changed = rex.exec{
       "find", home .. "/.claude/projects", home .. "/.codex/sessions",
       "-type", "f", "-name", "*.jsonl", "-mmin", "-" .. math.ceil((os.time() - today) / 60) + 1,
     }
-    for file in (changed and changed.stdout or ""):gmatch("[^\n]+") do
-      local found
-      offsets[file], found = nibble(file, offsets[file], midnight, seen)
-      total = total + found
-    end
-    eaten = total
-
-    local hungry = os.time() + 30
-    repeat coroutine.yield() until os.time() >= hungry
+    for file in (changed and changed.stdout or ""):gmatch("[^\n]+") do plate[#plate + 1] = file end
   end
+
+  local full = os.clock() + 0.05
+  while #plate > 0 and os.clock() < full do
+    local file = plate[#plate]
+    local found, done
+    offsets[file], found, done = nibble(file, offsets[file], midnight, seen, full)
+    total = total + found
+    if done then plate[#plate] = nil end
+  end
+  if #plate == 0 then eaten = total end
 end
 
 -- Returns the food line and the dish's place on the menu, or nil and 0 before the first nugget.
@@ -196,7 +206,6 @@ end
 local stale, frame = true, 0
 local mood, count, note, working
 local fed, burp_end = 0, 0
-local grazing = coroutine.create(graze)
 for _, event in ipairs{ "terminal.program_status_changed", "terminal.child_exited", "block_closed", "session_destroyed" } do
   rex.on(event, function() stale = true end)
 end
@@ -210,7 +219,5 @@ rex.every(0.5, function()
   if rank > fed then burp_end = frame + 6 end
   fed = rank
   draw(mood, count, note, working, frame, food, frame < burp_end and rank)
-  full = os.clock() + 0.05
-  -- An error ends the count, not the pet.
-  coroutine.resume(grazing)
+  pcall(graze) -- Without a count, he is still a good pet.
 end)
