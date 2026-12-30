@@ -380,7 +380,7 @@ local function press(self, key)
   view.note = nil
   if not view.answer then
     if keys[key] then keys[key](self) end
-  elseif key == "escape" then
+  elseif key == "esc" then
     view.answer = nil
   elseif REPLIES[key] and view.answer.text then
     view.answer.key = key
@@ -543,7 +543,7 @@ local Den = rex.block_type{
 
 -- Rex Server 1.1.0-preview.4 and older ignore key and have a function for each key.
 if not Den.key then
-  for _, set in ipairs{ keys, REPLIES, { escape = true } } do
+  for _, set in ipairs{ keys, REPLIES, { esc = true } } do
     for name in pairs(set) do Den.keys[name] = function(self) press(self, name) end end
   end
 end
