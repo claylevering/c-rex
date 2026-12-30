@@ -6,7 +6,7 @@ Every Rex session in one place, sorted into groups you name and color, with live
 
 Open it from the command palette with **C-Rex: Open the Den**. It needs Rex Server 1.1, which is in preview.
 
-A closed group still shows a mark when something inside it is waiting, failed or finished. The bottom of the den shows how busy the machine is.
+`±3` beside a session means its repository has three changed files. A closed group still shows a mark when something inside it is waiting, failed or finished. The bottom of the den shows how busy the machine is.
 
 ## Keys
 
@@ -14,11 +14,19 @@ A closed group still shows a mark when something inside it is waiting, failed or
 | --- | --- |
 | `j` `k`, arrows | Move |
 | `enter`, click | Go to the session, or open and close the group |
+| `a` | Answer a session that is waiting, without leaving the den |
 | `g` | Put the session in a group. Type a new name to make one, or nothing to take it out |
+| `r` | Group the loose sessions that share a Git repository, worktrees included |
 | `e` | Rename the group |
 | `b` | Change its badge to two letters or an emoji |
 | `c` | Change its color |
 | `x` | Remove the group and keep its sessions |
+
+## Answer from the den
+
+A red `!` means a session is waiting for you. Press `a` on it to see the end of its screen. Then press a number, `y`, `n` or `enter` to answer, or the arrows, `tab` and `space` to choose first. `esc` goes back without answering.
+
+One answer closes the view. If the screen changed after you last saw it, the den sends nothing and shows you the new one. `↑ more above` means the den couldn't fit everything. If the question itself is cut off, go back and press `enter` to open the session.
 
 ## Let an agent tidy up
 
@@ -33,4 +41,4 @@ Replace `SESSION` with the session that contains the Den and `DEN` with its bloc
 
 ## What it keeps
 
-Your groups are in `~/.local/state/rex/crex/den.json`, or under `$XDG_STATE_HOME` if you set it. They survive restarts. The den reads the names and status of your sessions, never what is on screen, and sends nothing anywhere.
+Your groups are in `~/.local/state/rex/crex/den.json`, or under `$XDG_STATE_HOME` if you set it. They survive restarts. The den reads the names, status and folders of your sessions, and asks Git how many files changed. It reads what is on a session's screen only while you are answering it, and doesn't save it. Nothing leaves your machine.

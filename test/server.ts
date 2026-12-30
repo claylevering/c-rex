@@ -39,8 +39,13 @@ export async function startRex(config = ""): Promise<TestRex> {
   throw new Error("the test Rex server did not start");
 }
 
+// A shell command that reports a program status.
+export function status(state: string, msg: string): string {
+  const encoded = Buffer.from(msg).toString("base64");
+  return `printf '\\033]7501;state=${state}:msg=${encoded}\\033\\\\'`;
+}
+
 // A shell command that reports a program status, then waits.
 export function report(state: string, msg: string): string {
-  const encoded = Buffer.from(msg).toString("base64");
-  return `printf '\\033]7501;state=${state}:msg=${encoded}\\033\\\\'; exec sleep 60`;
+  return `${status(state, msg)}; exec sleep 60`;
 }
