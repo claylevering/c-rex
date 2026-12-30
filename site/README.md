@@ -4,7 +4,7 @@
 
 ## Local changes
 
-Run `bun run site` from the repository root. Refresh after saving a change. Use `PORT=4000 bun run site` if port 3000 is taken. Add `--preview` to see the notice for a private repository. Run `bun test ./test/site.test.ts` to check the catalog, links and search metadata.
+Run `bun run site` from the repository root. Refresh after saving a change. Use `PORT=4000 bun run site` if port 3000 is taken. A fork that is still private can add `--preview` to show a notice about it. Run `bun test ./test/site.test.ts` to check the catalog, links and search metadata.
 
 - Edit the installation and Rex guides in [docs](../docs/). Each Claude Code guide comes from its plugin README.
 - Add a listing in [catalog.ts](catalog.ts) and its artwork in [public](public/). Use a unique slug, title and description. The build generates the navigation, sitemap and `llms.txt`.
@@ -16,10 +16,8 @@ Run `bun run site` from the repository root. Refresh after saving a change. Use 
 
 Use a trusted checkout. The commands below run the [Cloudflare CLI](https://developers.cloudflare.com/cf/get-started/) at a fixed version. Sign in on the maintainer's machine with `bunx cf@1.4.0 auth login`. GitHub Actions has no Cloudflare access.
 
-While GitHub is private, use `bun run build --preview`. This keeps the website public and indexable and marks the GitHub links as restricted. Once the repository, install tags and guides are public, omit `--preview`.
-
 ```sh
-bun run build --preview
+bun run build
 bunx cf@1.4.0 deploy dist/site --dry-run
 ```
 
