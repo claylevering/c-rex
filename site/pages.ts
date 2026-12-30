@@ -89,7 +89,7 @@ export function home() {
         </div>
       </div>
       <div class="cards">${plugins.map(card).join("")}</div>
-      <p class="note">The Den and the Pet come in one Rex plugin. <a href="/docs/">${preview ? "See the setup guide" : "Install with Amber"} ${icon("right")}</a></p>
+      <p class="note">The Den, the Control Room and the Pet come in one Rex plugin. <a href="/docs/">${preview ? "See the setup guide" : "Install with Amber"} ${icon("right")}</a></p>
       ${notice}
     </section>
     <section id="tools" class="split">

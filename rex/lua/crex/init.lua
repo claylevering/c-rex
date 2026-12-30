@@ -61,6 +61,21 @@ function M.setup()
       })
     end,
   }
+
+  rex.plugin{ name = "claxx.crex-control", module = "crex.control", settings = { folder = state .. "/rex/crex" } }
+  rex.action{
+    name = "crex_control",
+    title = "C-Rex: Open the Control Room",
+    description = "Shows an initiative: its intent, what needs you, and how each agent is doing.",
+    category = "C-Rex",
+    keywords = "initiative manager orchestrator workers release tracker",
+    run = function(ctx)
+      open_beside(ctx, {
+        direction = "horizontal", side = "after", ratio = 0.6, focus = false,
+        layout = rex.layout.block{ flavor = "claxx.crex-control.room" },
+      })
+    end,
+  }
 end
 
 return M

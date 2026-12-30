@@ -11,6 +11,7 @@ Plugins and small useful creatures for the [Rex](https://www.superlogical.com/re
 **For Rex**, in one plugin:
 
 - **[The den](docs/den.md)** puts all your sessions in named, colored groups, with live status and changed files. Answer a waiting agent from there, or jump to it.
+- **[The control room](docs/control.md)** leads a team of agents from one pane: what the work is for, what needs your answer, and how each worker feels.
 - **[The pet](docs/pet.md)** naps, dances and hollers along with your agents, and eats their tokens.
 
 **For Claude Code in Rex:**
@@ -39,7 +40,7 @@ package.path = "/path/to/c-rex/rex/lua/?.lua;/path/to/c-rex/rex/lua/?/init.lua;"
 require("crex").setup()
 ```
 
-Then open the command palette and type **C-Rex**. The den needs Rex Server 1.1, which is in preview. The pet works on any version.
+Then open the command palette and type **C-Rex**. The den and the control room need Rex Server 1.1, which is in preview. The pet works on any version.
 
 ### The Claude Code plugins
 

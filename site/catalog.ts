@@ -6,6 +6,11 @@ export const plugins = [
     title: "The Den – Group and switch Rex terminal sessions",
   },
   {
+    slug: "control", name: "The Control Room", host: "Rex", file: "docs/control.md", icon: "control.svg",
+    summary: "Lead a team of agents from one pane: the intent, what needs your answer and how each worker feels.",
+    title: "The Control Room – Lead a team of coding agents in Rex",
+  },
+  {
     slug: "pet", name: "The Pet", host: "Rex", file: "docs/pet.md", icon: "pet.webp",
     summary: "A tiny dinosaur who watches your agents, eats tokens and lets you know when to jump in.",
     title: "The Pet – A Rex terminal pet for Claude Code and Codex",
@@ -25,7 +30,7 @@ export const plugins = [
 export const install = {
   slug: "", name: "Installation", file: "docs/install.md",
   title: "Install Rex plugins with Amber and Claude Code",
-  summary: "Set up the Den and the Pet with Amber or a local clone. Add the C-Rex marketplace to Claude Code to install rex-images and rex-lua.",
+  summary: "Set up the Den, the Control Room and the Pet with Amber or a local clone. Add the C-Rex marketplace to Claude Code to install rex-images and rex-lua.",
 };
 
 export const guides = [install, ...plugins];
