@@ -132,3 +132,16 @@ test("an answer isn't sent when the screen has changed", async () => {
   await press("escape");
   await screenWith("C-Rex Den");
 }, 20_000);
+
+test("a closed den stops asking about your sessions", async () => {
+  async function scans(): Promise<number> {
+    const log = await Bun.file(join(server.dir, "rex.log")).text();
+    return log.split("\n").filter(line => line.includes("plugin=claxx.crex ") && line.includes("netapi_method=session.list ")).length;
+  }
+  expect(await scans()).toBeGreaterThan(0);
+  await output("block", "close", den);
+  await Bun.sleep(1000); // A scan may be under way.
+  const before = await scans();
+  await Bun.sleep(5000);
+  expect(await scans()).toBe(before);
+}, 15_000);
