@@ -64,6 +64,7 @@ local function save()
 end
 
 local function scan()
+  if not next(dens) then return end
   local list = rex.call("session.list")
   if not list then return end -- The server is busy or restarting. Keep what we had.
   local found = {}
@@ -104,6 +105,7 @@ local function inspect(folder)
 end
 
 local function survey()
+  if not next(dens) then return end
   local found, seen = {}, {}
   for _, session in ipairs(sessions) do
     local process = session.block_id
@@ -133,6 +135,7 @@ else
 fi | awk '$1 ~ /^\// { print $3 * 1024; print $2 * 1024; next } NF == 1']]
 
 local function measure()
+  if not next(dens) then return end
   local result = rex.exec({ "sh", "-c", METER }, { timeout = 5 })
   local n = {}
   for line in (result and result.ok and result.stdout or ""):gmatch("[^\n]+") do n[#n + 1] = tonumber(line) end
@@ -455,11 +458,6 @@ rex.every(2, scan)
 rex.every(5, measure)
 rex.every(10, survey)
 rex.every(0.5, attend_all)
-rex.after(0, function()
-  scan()
-  survey()
-end)
-rex.after(0, measure)
 
 local Den = rex.block_type{
   name = "claxx.crex.den",
@@ -468,7 +466,15 @@ local Den = rex.block_type{
   key = function(self, event)
     if event.key ~= "enter" then press(self, event.key) end
   end,
-  create = function(self) dens[self] = {} end,
+  create = function(self)
+    dens[self] = {}
+    rex.after(0, function()
+      scan()
+      survey()
+    end)
+    rex.after(0, measure)
+  end,
+  close = function(self) dens[self] = nil end,
   on = {
     mouse = function(self, event)
       local row = event.kind == "press" and event.button == "left" and (self.cache.hits or {})[event.y]

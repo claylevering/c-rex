@@ -23,7 +23,7 @@ export async function startRex(config = ""): Promise<TestRex> {
   const server = Bun.spawn(
     ["rex", "server", "run", "--listen", address, "--config", join(dir, "init.lua"),
       "--state-dir", join(dir, "state"), "--restore=false"],
-    { env, stdout: "ignore", stderr: "ignore" },
+    { env, stdout: "ignore", stderr: Bun.file(join(dir, "rex.log")) },
   );
   async function stop(): Promise<void> {
     server.kill();

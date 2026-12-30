@@ -519,6 +519,7 @@ local Room = rex.block_type{
     if event.key ~= "enter" and event.key ~= "p" then press(self, event.key) end -- Those two are methods, below.
   end,
   create = function(self) rooms[self] = {} end,
+  close = function(self) rooms[self] = nil end,
   on = {
     mouse = function(self, event)
       local row = event.kind == "press" and event.button == "left" and (self.cache.hits or {})[event.y]
