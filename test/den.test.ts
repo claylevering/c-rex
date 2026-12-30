@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { report, startRex, type TestRex } from "./server";
+import { report, startRex, status, type TestRex } from "./server";
 
 const LUA = join(import.meta.dir, "../rex/lua");
 let server: TestRex;
@@ -23,9 +24,9 @@ async function call(method: string, args: object = {}): Promise<string> {
 }
 
 // Waits for the den to show the text, because it redraws on its own time.
-async function screenWith(text: string): Promise<string> {
+async function screenWith(text: string, seconds = 6): Promise<string> {
   let screen = "";
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < seconds * 10; i++) {
     screen = await output("capture", "-s", "home", "-b", den);
     if (screen.includes(text)) return screen;
     await Bun.sleep(100);
@@ -33,10 +34,23 @@ async function screenWith(text: string): Promise<string> {
   throw new Error(`the den never showed "${text}":\n${screen}`);
 }
 
+async function click(text: string): Promise<void> {
+  const y = (await screenWith(text)).split("\n").findIndex(line => line.includes(text));
+  const event = { type: "mouse", payload: { action: "press", button: "left", x: 5, y } };
+  await output("api", "call", "block.event", JSON.stringify({ session_id: await sessionId("home"), block_id: den, event }));
+}
+
+async function press(key: string): Promise<void> {
+  await output("send-key", "-s", "home", "-b", den, key);
+}
+
 beforeAll(async () => {
   server = await startRex(`package.path = "${LUA}/?.lua;${LUA}/?/init.lua;" .. package.path; require("crex").setup()`);
   await output("new", "home", "--shell=none", "--", "sleep", "60");
   await output("new", "api", "--shell=none", "--", "sh", "-c", report("blocked", "Ship it?"));
+  await mkdir(join(server.dir, "nest"));
+  await Bun.$`git init -q && touch egg shell`.cwd(join(server.dir, "nest"));
+  for (const name of ["left", "right"]) await output("new", name, "--shell=none", "--cwd", join(server.dir, "nest"), "--", "sleep", "60");
   // Rex starts the plugin in the background.
   for (let i = 0; i < 60 && !(await output("block", "types")).includes("claxx.crex.den"); i++) await Bun.sleep(100);
   await output("do", "-s", "home", "crex_den");
@@ -63,15 +77,51 @@ test("grouping a session draws the group and saves it", async () => {
 
 test("a key moves the selection", async () => {
   await screenWith("Atlas / Harbor");
-  await output("send-key", "-s", "home", "-b", den, "j");
+  await press("j");
   expect(await screenWith("›   ! api")).toContain("Atlas / Harbor");
 }, 10_000);
 
 test("clicking a group closes it, and it still says something needs you", async () => {
-  await screenWith("Atlas / Harbor");
-  const event = { type: "mouse", payload: { action: "press", button: "left", x: 5, y: 2 } };
-  await output("api", "call", "block.event", JSON.stringify({ session_id: await sessionId("home"), block_id: den, event }));
+  await click("Atlas / Harbor");
   const screen = await screenWith("▸");
   expect(screen).not.toContain("Ship it?");
   expect(screen).toMatch(/Atlas \/ Harbor.*! 1/);
 }, 10_000);
+
+test("sessions show their changed files, and r groups the ones that share a repository", async () => {
+  expect(await screenWith("±2", 15)).toMatch(/left +±2/);
+  await press("r");
+  expect(await screenWith("▾  NE  nest")).toMatch(/nest +2/);
+}, 20_000);
+
+test("a shows a question and sends one answer", async () => {
+  const got = join(server.dir, "got");
+  await output("new", "ask", "--shell=none", "--", "sh", "-c",
+    `stty -icanon -echo; echo 'Hatch the egg?'; ${status("blocked", "One question")}; dd bs=1 count=2 of=${got} 2>/dev/null; sleep 60`);
+  await screenWith("One question");
+  await click("! ask");
+  await press("a");
+  await screenWith("Hatch the egg?");
+  await press("1");
+  await screenWith("Sent 1 to ask.");
+  await press("1"); // The view is closed, so this goes nowhere.
+  await Bun.sleep(1000);
+  expect(await Bun.file(got).text()).toBe("1");
+}, 20_000);
+
+test("an answer isn't sent when the screen has changed", async () => {
+  const got = join(server.dir, "refused");
+  await output("new", "busy", "--shell=none", "--", "sh", "-c",
+    `stty -icanon -echo; ${status("blocked", "Moving question")}; (i=0; while :; do i=$((i+1)); echo $i; sleep 0.1; done) & dd bs=1 count=1 of=${got} 2>/dev/null; sleep 60`);
+  await screenWith("Moving question");
+  await click("! busy");
+  await press("a");
+  await screenWith("answer · enter accept");
+  await Bun.sleep(1000);
+  await press("1");
+  await screenWith("The screen changed. Look again.");
+  await Bun.sleep(1000);
+  expect(await Bun.file(got).text()).toBe("");
+  await press("escape");
+  await screenWith("C-Rex Den");
+}, 20_000);

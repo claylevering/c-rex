@@ -10,7 +10,7 @@ Plugins and small useful creatures for the [Rex](https://www.superlogical.com/re
 
 **For Rex**, in one plugin:
 
-- **[The den](docs/den.md)** puts all your sessions in named, colored groups, with live status and a jump to any of them.
+- **[The den](docs/den.md)** puts all your sessions in named, colored groups, with live status and changed files. Answer a waiting agent from there, or jump to it.
 - **[The pet](docs/pet.md)** naps, dances and hollers along with your agents, and eats their tokens.
 
 **For Claude Code in Rex:**
