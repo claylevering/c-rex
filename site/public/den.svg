@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 112">
+  <defs>
+    <linearGradient id="rock" x1=".2" y1="0" x2=".65" y2=".98">
+      <stop stop-color="#95bde4"/><stop offset=".49" stop-color="#50739f"/><stop offset="1" stop-color="#2e486c"/>
+    </linearGradient>
+    <linearGradient id="moss" x2=".2" y2="1">
+      <stop stop-color="#b9f884"/><stop offset=".58" stop-color="#41d89a"/><stop offset="1" stop-color="#049678"/>
+    </linearGradient>
+    <radialGradient id="den" cy=".86" r=".7">
+      <stop stop-color="#ffbd4a"/><stop offset=".46" stop-color="#bd5532"/><stop offset="1" stop-color="#1c243e"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#rock)" d="M8 84Q10 69 21 58Q29 18 61 19Q104 15 111 64Q124 71 120 91L109 98H15Z"/>
+  <path fill="#274563" d="M30 94C23 59 50 34 68 34Q98 34 103 91Z"/>
+  <path fill="url(#den)" d="M36 92C31 58 60 39 69 40Q98 45 98 93Z"/>
+  <path fill="url(#moss)" d="M13 64Q10 49 22 42Q15 24 39 23Q42 11 57 14Q64 5 82 15Q104 11 102 33Q115 39 109 56Q101 69 95 53Q91 45 87 45C78 57 73 35 60 40C46 41 45 49 39 44C37 63 28 55 26 55Q15 75 13 64Z"/>
+  <path d="M34 30Q46 21 56 22" fill="none" stroke="#ddff96" stroke-linecap="round" stroke-width="5"/>
+  <path d="M57 60L69 70L57 79M74 79H84" stroke="#fff8c9" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" fill="none"/>
+  <path fill="url(#moss)" d="M6 95Q4 82 18 85Q22 71 34 82Q39 98 56 92Q86 87 99 90Q111 79 116 85Q126 87 124 95Q111 107 35 101Q6 102 6 95"/>
+  <path fill="#ffe09b" d="M41 99L53 91L90 90L84 101Q57 106 41 99"/>
+  <path fill="url(#rock)" d="M16 98Q14 85 24 83Q34 83 32 95Q40 84 47 98ZM91 96Q100 79 109 93L115 98Z"/>
+</svg>

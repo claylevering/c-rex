@@ -1,4 +1,4 @@
-# The den
+# The Den
 
 Every Rex session in one place, sorted into groups you name and color, with live status.
 
@@ -25,11 +25,11 @@ A closed group still shows a mark when something inside it is waiting, failed or
 Scripts and agents can sort your sessions too. Ask yours to group them, or do it by hand:
 
 ```sh
-rex block call -b DEN tree
-rex block call -b DEN group '{"session_id":"session:...","name":"Work"}'
+rex block call -s SESSION -b DEN tree
+rex block call -s SESSION -b DEN group '{"session_id":"session:...","name":"Work"}'
 ```
 
-`DEN` is the block's ID, from `rex block ls`.
+Replace `SESSION` with the session that contains the Den and `DEN` with its block ID from `rex block ls -s SESSION`. Use the first command to find the session ID to group.
 
 ## What it keeps
 

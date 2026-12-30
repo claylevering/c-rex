@@ -4,6 +4,8 @@
 
 Plugins and small useful creatures for the [Rex](https://www.superlogical.com/rex) terminal and the coding agents that live in it. The C is for Claxx.
 
+[Meet C-Rex](https://c-rex.claxx.gg/) · [Installation guide](https://c-rex.claxx.gg/docs/) · [Contribute](CONTRIBUTING.md)
+
 ## What's in the nest
 
 **For Rex**, in one plugin:
@@ -19,6 +21,8 @@ Plugins and small useful creatures for the [Rex](https://www.superlogical.com/re
 <img src="assets/den.png" alt="The den, with two groups of sessions" width="300"> <img src="assets/pet.png" alt="The pet's five moods" width="520">
 
 ## Install
+
+The [setup guide](docs/install.md) covers Amber, manual installation and Claude Code.
 
 ### The Rex plugin
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112">
+  <defs>
+    <radialGradient id="moon" cx=".3" cy=".18" r=".77">
+      <stop stop-color="#95dbff"/><stop offset=".55" stop-color="#518aff"/><stop offset=".88" stop-color="#3750cc"/><stop offset="1" stop-color="#2f41ac"/>
+    </radialGradient>
+    <linearGradient id="orb" x2=".3" y2="1"><stop stop-color="#b0ebff"/><stop offset="1" stop-color="#5f8fff"/></linearGradient>
+  </defs>
+  <circle cx="55" cy="60" r="42" fill="url(#moon)"/>
+  <circle cx="75" cy="37" r="11" fill="#c2edff"/>
+  <circle cx="99" cy="15" r="10" fill="url(#orb)"/>
+  <path d="M40 52L27 64L40 76M70 52L83 64L70 76M59 48L50 81" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff9e6" stroke-width="6"/>
+  <path fill="#ffdb7d" d="M17 13Q19 24 29 25Q19 27 17 37Q15 27 5 25Q15 24 17 13M102 67Q104 81 116 82Q104 84 102 97Q99 84 88 82Q99 80 102 67"/>
+</svg>

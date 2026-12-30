@@ -1,4 +1,4 @@
-# The pet
+# The Pet
 
 A tiny C-Rex that lives in a Rex pane and watches every session on that Rex server for you.
 
