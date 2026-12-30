@@ -13,7 +13,8 @@ Open it from the command palette with **C-Rex: Open the Den**. It needs Rex Serv
 | Key | What it does |
 | --- | --- |
 | `j` `k`, arrows | Move |
-| `enter`, click | Go to the session, or open and close the group |
+| `enter` | Go to the session, or open and close the group |
+| click | Select the session, or open and close the group |
 | `a` | Answer a session that is waiting, without leaving the den |
 | `g` | Put the session in a group. Type a new name to make one, or nothing to take it out |
 | `r` | Group the loose sessions that share a Git repository, worktrees included |
@@ -21,6 +22,8 @@ Open it from the command palette with **C-Rex: Open the Den**. It needs Rex Serv
 | `b` | Change its badge to two letters or an emoji |
 | `c` | Change its color |
 | `x` | Remove the group and keep its sessions |
+
+To go to a session, turn on **Remote Control** in the Rex app under **Settings → General → Client Info**. The den has to ask the app to switch for you.
 
 ## Answer from the den
 

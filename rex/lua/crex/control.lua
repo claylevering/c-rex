@@ -1,4 +1,6 @@
 -- C-Rex Control Room: an initiative on one screen, from what it is for down to how each worker is doing. Rex runs this file in its own process.
+local app = require("crex.app")
+
 local TERMINAL = "com.superlogical.terminal"
 local FILE = rex.settings.folder .. "/run.json"
 local WORD = rex.settings.folder .. "/owner.jsonl" -- One line for each thing the owner said, for an agent to follow.
@@ -44,7 +46,7 @@ local PANE_STATES = {
 
 local run -- { meta, tasks, questions, notes, log }, each a table of documents by ID
 local panes = {} -- { session_id, window_id, state } for each block ID that a task or an orchestrator names
-local rooms = setmetatable({}, { __mode = "k" }) -- each open room's { note }
+local rooms = setmetatable({}, { __mode = "k" }) -- each open room's { note, choice }
 
 local function redraw()
   for room in pairs(rooms) do pcall(room.redraw, room) end -- A room can close at any time.
@@ -289,9 +291,15 @@ local function step(self, by)
   self.state.selected = row and row.key
 end
 
--- Every answer goes through a dialog in the Rex app, so a stray key can't decide anything.
-local function answer(self, row, value)
-  local text = self:input{ title = row.question.text, value = value, placeholder = row.question.rec or "Your answer" }
+-- Agents can press keys here too, with rex send-key. Only a person speaks for the owner.
+local function check_person(ctx)
+  if not app.is_person(ctx) then error("Only a person at the Rex app can answer.", 0) end
+end
+
+local function answer(self, row, ctx)
+  check_person(ctx)
+  local choice = rooms[self].choice
+  local text = choice and choice.id == row.id and choice.text or self:input{ title = "Your answer" }
   text = text and text:match("^%s*(.-)%s*$")
   if not text or text == "" then return end
   if row.question.status ~= "open" then error("Someone already answered " .. row.id .. ".", 0) end
@@ -300,8 +308,9 @@ local function answer(self, row, value)
   rooms[self].note = "Answered " .. row.id .. ": " .. text
 end
 
-local function clear_gate(self, row)
-  local text = self:input{ title = "Type GO to allow: " .. (row.task.title or row.id), placeholder = "GO" }
+local function clear_gate(self, row, ctx)
+  check_person(ctx)
+  local text = self:input{ title = "Type GO for " .. row.id }
   if not text then return end
   if text:match("^%s*(.-)%s*$"):upper() ~= "GO" then
     rooms[self].note = "Not cleared. Type GO to allow " .. row.id .. "."
@@ -314,44 +323,41 @@ local function clear_gate(self, row)
   rooms[self].note = "Cleared " .. row.id .. "."
 end
 
-local function jump(self, id)
+local function jump(self, id, ctx)
   local pane = panes[id]
   if not pane then
     rooms[self].note = "There is no open pane for that."
     return
   end
-  -- Rex only allows this when a person pressed the key or clicked in the app.
-  local ok = pcall(rex.client.queue, "session.select", { session_id = pane.session_id, window_id = pane.window_id })
-  if not ok then rooms[self].note = "Open this in the Rex app to jump." end
+  local err = app.show(ctx, pane.session_id, pane.window_id)
+  if err then rooms[self].note = "Couldn't go there: " .. err end
 end
 
-local function activate(self, row)
+local function activate(self, row, ctx)
   if row.toggle then
     self.state[row.toggle] = not row.open
   elseif row.question then
-    answer(self, row)
+    answer(self, row, ctx)
   elseif row.gate then
-    clear_gate(self, row)
+    clear_gate(self, row, ctx)
   elseif row.task then
-    jump(self, row.task.pane)
+    jump(self, row.task.pane, ctx)
   end
 end
 
 local function press(self, key)
-  rooms[self].note = nil
+  rooms[self].note, rooms[self].choice = nil, nil -- An answer you chose and then left must not go out later.
   local row = selected(self)
   if not row then return end
   if key == "j" or key == "down" then
     step(self, 1)
   elseif key == "k" or key == "up" then
     step(self, -1)
-  elseif key == "enter" then
-    activate(self, row)
-  elseif key == "p" then
-    jump(self, (row.task or row.orchestrator or {}).pane)
   elseif row.question and tonumber(key) then
     local option = (row.question.options or {})[tonumber(key)]
-    if option then answer(self, row, option) end
+    if not option then return end
+    rooms[self].choice = { id = row.id, text = option }
+    rooms[self].note = ("Enter sends answer %s: %s"):format(key, option)
   end
 end
 
@@ -509,19 +515,39 @@ local Room = rex.block_type{
   name = "claxx.crex-control.room",
   title = "C-Rex Control Room",
   description = "An initiative: its intent, what needs you, its results, and how each orchestrator and worker is doing.",
-  key = function(self, event) press(self, event.key) end,
+  key = function(self, event)
+    if event.key ~= "enter" and event.key ~= "p" then press(self, event.key) end -- Those two are methods, below.
+  end,
   create = function(self) rooms[self] = {} end,
   on = {
     mouse = function(self, event)
       local row = event.kind == "press" and event.button == "left" and (self.cache.hits or {})[event.y]
       if not row then return end
-      self.state.selected = row.key
+      self.state.selected, rooms[self].choice = row.key, nil
       -- A click only selects a question or a gate, so that opening one is always on purpose.
       if row.toggle then activate(self, row) end
     end,
   },
-  -- For the agents running the initiative.
   methods = {
+    open = {
+      title = "Answer or Open", description = "Answer the selected question or gate, open or close a section, or go to a task's pane.",
+      keys = "enter",
+      run = function(self, _, ctx)
+        rooms[self].note = nil
+        local row = selected(self)
+        if row then activate(self, row, ctx) end
+      end,
+    },
+    go = {
+      title = "Go to Pane", description = "Go to the pane of the selected worker or orchestrator.",
+      keys = "p",
+      run = function(self, _, ctx)
+        rooms[self].note = nil
+        local row = selected(self)
+        if row then jump(self, (row.task or row.orchestrator or {}).pane, ctx) end
+      end,
+    },
+    -- The rest are for the agents running the initiative.
     merge = {
       description = "Merge a JSON file shaped like the initiative into it. Give the file's full path and who is writing.",
       args = { file = "string", by = "string" },
@@ -574,7 +600,7 @@ local Room = rex.block_type{
 
 -- Rex Server 1.1.0-preview.4 and older ignore key and have a function for each key.
 if not Room.key then
-  for _, name in ipairs{ "j", "k", "p", "up", "down", "enter", "1", "2", "3", "4", "5", "6", "7", "8", "9" } do
+  for _, name in ipairs{ "j", "k", "up", "down", "1", "2", "3", "4", "5", "6", "7", "8", "9" } do
     Room.keys[name] = function(self) press(self, name) end
   end
 end

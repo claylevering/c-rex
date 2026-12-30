@@ -20,11 +20,13 @@ The intent stays at the top. Under it come the questions and gates waiting for y
 | Key | What it does |
 | --- | --- |
 | `j` `k`, arrows | Move |
-| `1`-`9` | Choose one of the listed answers to a question |
+| `1`-`9` | Choose one of the listed answers to a question. `enter` sends it |
 | `enter` | Type an answer, allow a gate, open or close a section, or go to the pane working on a task |
 | `p` | Go to the pane of a worker or an orchestrator |
 
-Every answer opens a dialog first, where you can change the text or back out. A gate opens only when you type `GO`.
+Moving away drops an answer you chose but didn't send. A gate opens only when you type `GO`.
+
+To go to a pane, turn on **Remote Control** in the Rex app under **Settings → General → Client Info**. The room has to ask the app to switch for you.
 
 A gate is due when all the tasks before it are done, or when an agent marks it ready or waiting. One with no tasks before it, such as a rollback, stays out of the way until an agent marks it.
 
@@ -84,4 +86,4 @@ When the work is over, `archive` puts it in its own file and clears the room.
 
 Everything is in `~/.local/state/rex/crex/run.json`, or under `$XDG_STATE_HOME` if you set it. There is one initiative at a time. The room reads the status that programs report, never what is on screen, and sends nothing anywhere.
 
-A gate is a clear record of your decision, not a lock. Any program running as you can edit that file.
+Only the Rex app can answer. The room refuses keys and calls from the `rex` command, so an agent can't answer for you by accident. It is still a clear record of your decision, not a lock. Any program running as you can edit that file, or pretend to be the app.

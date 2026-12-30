@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { join } from "node:path";
-import { report, startRex, type TestRex } from "./server";
+import { openApp, report, startRex, type TestApp, type TestRex } from "./server";
 
 const LUA = join(import.meta.dir, "../rex/lua");
 let server: TestRex;
 let room: string;
 let pane: string;
+let app: TestApp;
 
 async function output(...args: string[]): Promise<string> {
   const child = server.rex(...args);
@@ -22,6 +23,16 @@ async function merge(by: string, changes: object): Promise<void> {
 
 async function saved(): Promise<any> {
   return Bun.file(join(server.dir, "xdg/rex/crex/run.json")).json();
+}
+
+// Waits for a change to the saved file, because a key press returns before the room is done with it.
+async function savedWith(isThere: (run: any) => unknown): Promise<any> {
+  for (let i = 0; i < 60; i++) {
+    const run = await saved();
+    if (isThere(run)) return run;
+    await Bun.sleep(100);
+  }
+  throw new Error(`the room never saved it:\n${JSON.stringify(await saved())}`);
 }
 
 // Waits for the room to show the text, because it redraws on its own time.
@@ -45,8 +56,13 @@ beforeAll(async () => {
   const { blocks } = JSON.parse(await output("block", "ls", "-s", "nest", "--json"));
   room = blocks.find((block: { flavor: string }) => block.flavor === "claxx.crex-control.room").block_id;
   await output("block", "call", "-s", "nest", "-b", room, "resize", JSON.stringify({ columns: 56, rows: 34 })); // A block draws once it has a size.
+  const { sessions } = JSON.parse(await output("ls", "--json"));
+  app = await openApp(server, sessions[0].session_id);
 }, 20_000);
-afterAll(() => server.stop());
+afterAll(async () => {
+  app?.close();
+  await server.stop();
+});
 
 test("the room leads with the intent, then questions, results and each orchestrator's tasks", async () => {
   await merge("Initiative Manager", {
@@ -103,11 +119,50 @@ test("a mistake in a file changes nothing", async () => {
   expect(await saved()).toEqual(before);
 }, 10_000);
 
-test("keys sent by a script can't answer for the owner", async () => {
-  server.rex("send-key", "-s", "nest", "-b", room, "1", "enter");
-  await Bun.sleep(1500);
+test("a script can't answer for the owner", async () => {
+  await output("send-key", "-s", "nest", "-b", room, "2");
+  await screenWith("Enter sends answer 2: Nobody");
+  await output("send-key", "-s", "nest", "-b", room, "enter");
+  await expect(output("block", "call", "-s", "nest", "-b", room, "open")).rejects.toThrow("Only a person");
+  await Bun.sleep(500); // send-key returns before the room has done anything.
   const run = await saved();
   expect(run.questions.q1.status).toBe("open");
   expect(run.tasks["eggs-2"].gateCleared).toBeFalsy();
   expect(await Bun.file(join(server.dir, "xdg/rex/crex/owner.jsonl")).exists()).toBe(false);
+}, 10_000);
+
+test("an answer you moved away from isn't sent", async () => {
+  await app.press(room, "digit_2", "2");
+  await app.press(room, "key_j", "j");
+  await app.press(room, "key_k", "k");
+  await app.press(room, "enter");
+  await screenWith("Your answer");
+  await app.press(room, "escape");
+  expect((await saved()).questions.q1.status).toBe("open");
+}, 10_000);
+
+test("the owner answers a question and allows a gate from the app", async () => {
+  await app.press(room, "digit_1", "1");
+  await screenWith("Enter sends answer 1: The owner");
+  await app.press(room, "enter");
+  const run = await savedWith(run => run.questions.q1.status === "answered");
+  expect(run.questions.q1.answer).toBe("The owner");
+
+  await screenWith("› ! GO? Leave the old nest");
+  await app.press(room, "enter");
+  await screenWith("Type GO for eggs-2");
+  await app.press(room, "key_g", "g");
+  await app.press(room, "key_o", "o");
+  await app.press(room, "enter");
+  await savedWith(run => run.tasks["eggs-2"].gateCleared);
+  const said = (await Bun.file(join(server.dir, "xdg/rex/crex/owner.jsonl")).text()).trim().split("\n").map(line => JSON.parse(line));
+  expect(said.map(({ id, text }) => [id, text])).toEqual([["q1", "The owner"], ["eggs-2", "GO"]]);
+}, 10_000);
+
+test("p asks the app to go to a worker's pane", async () => {
+  await merge("Eggs", { tasks: { "eggs-1": { status: "doing" } } });
+  for (let i = 0; i < 10 && !/›.*Carry the eggs/.test(await output("capture", "-s", "nest", "-b", room)); i++) await app.press(room, "key_j", "j");
+  await screenWith("Its pane is blocked.");
+  await app.press(room, "key_p", "p");
+  expect((await app.asked).action).toBe("session.select");
 }, 10_000);

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { report, startRex, status, type TestRex } from "./server";
+import { openApp, report, startRex, status, type TestRex } from "./server";
 
 const LUA = join(import.meta.dir, "../rex/lua");
 let server: TestRex;
@@ -79,6 +79,13 @@ test("a key moves the selection", async () => {
   await screenWith("Atlas / Harbor");
   await press("j");
   expect(await screenWith("›   ! api")).toContain("Atlas / Harbor");
+}, 10_000);
+
+test("enter asks the app to go to the session", async () => {
+  const app = await openApp(server, await sessionId("home"));
+  await app.press(den, "enter");
+  expect(await app.asked).toEqual({ action: "session.select", args: { session_id: await sessionId("api"), window_id: expect.any(String) } });
+  app.close();
 }, 10_000);
 
 test("clicking a group closes it, and it still says something needs you", async () => {
